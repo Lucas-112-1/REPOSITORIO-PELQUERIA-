@@ -1,16 +1,28 @@
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
-import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList } from "@react-navigation/drawer";
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerItemList,
+} from "@react-navigation/drawer";
 import { Ionicons } from "@expo/vector-icons";
-import { TouchableOpacity, Text, View, Image, StyleSheet } from "react-native";
+import {
+  TouchableOpacity,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+} from "react-native";
 import { signOut } from "firebase/auth";
 import { auth } from "../src/config/firebaseConfig";
 
+// Pantallas
 import Login from "../screens/Login";
 import SignUp from "../screens/SignUp";
 import Home from "../screens/Servicios";
 import Perfil from "../screens/Perfil";
+import EditarPerfil from "../screens/EditarPerfil";
 import Dashboard from "../screens/Dashboard";
 import StatsScreen from "../screens/StatsScreen";
 import GestionarServicios from "../screens/GestionarServicios";
@@ -20,13 +32,15 @@ import Ubicacion from "../screens/Ubicacion";
 const Stack = createStackNavigator();
 const Drawer = createDrawerNavigator();
 
-//Drawer con imagen arriba
+// ===============================
+//  Drawer personalizado con logo
+// ===============================
 function CustomDrawerContent(props) {
   return (
     <DrawerContentScrollView {...props}>
       <View style={styles.header}>
         <Image
-          source={require('../assets/logo.png')}
+          source={require("../assets/logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -36,7 +50,32 @@ function CustomDrawerContent(props) {
   );
 }
 
-//  Drawer con logout
+// Stack interno solo para el perfil
+function PerfilStack() {
+  const StackPerfil = createStackNavigator();
+
+  return (
+    <StackPerfil.Navigator>
+      <StackPerfil.Screen
+        name="Perfil"
+        component={Perfil}
+        options={{ headerShown: false }}
+      />
+      <StackPerfil.Screen
+        name="EditarPerfil"
+        component={EditarPerfil}
+        options={{
+          title: "Editar Perfil",
+          headerStyle: { backgroundColor: "#A54BCC" },
+          headerTintColor: "#fff",
+          headerTitleAlign: "center",
+        }}
+      />
+    </StackPerfil.Navigator>
+  );
+}
+
+// Drawer principal (menú hamburguesa)
 function DrawerScreens({ navigation }) {
   const handleLogout = async () => {
     try {
@@ -63,24 +102,28 @@ function DrawerScreens({ navigation }) {
         name="Dashboard"
         component={Dashboard}
         options={{
-          title: "Dashboard",
-          drawerIcon: ({ color, size }) => <Ionicons name="analytics-outline" size={size} color={color} />,
+          title: "Inicio",
+          drawerIcon: ({ color, size }) => (
+            <Ionicons name="analytics-outline" size={size} color={color} />
+          ),
         }}
       />
 
-      {/* StatsScreen oculto */}
+      {/* StatsScreen (oculto) */}
       <Drawer.Screen
         name="StatsScreen"
         component={StatsScreen}
         options={{ drawerItemStyle: { height: 0 } }}
       />
 
-      {/* Gestionar Servicios CRUD */}
+      {/* Gestionar Servicios */}
       <Drawer.Screen
         name="Gestionar Servicios"
         component={GestionarServicios}
         options={{
-          drawerIcon: ({ color, size }) => <Ionicons name="cut-outline" size={size} color={color} />,
+          drawerIcon: ({ color, size }) => (
+            <Ionicons name="cut-outline" size={size} color={color} />
+          ),
         }}
       />
 
@@ -89,7 +132,9 @@ function DrawerScreens({ navigation }) {
         name="Empleados"
         component={Empleados}
         options={{
-          drawerIcon: ({ color, size }) => <Ionicons name="people-outline" size={size} color={color} />,
+          drawerIcon: ({ color, size }) => (
+            <Ionicons name="people-outline" size={size} color={color} />
+          ),
         }}
       />
 
@@ -98,7 +143,9 @@ function DrawerScreens({ navigation }) {
         name="Ubicacion"
         component={Ubicacion}
         options={{
-          drawerIcon: ({ color, size }) => <Ionicons name="location-outline" size={size} color={color} />,
+          drawerIcon: ({ color, size }) => (
+            <Ionicons name="location-outline" size={size} color={color} />
+          ),
         }}
       />
 
@@ -114,14 +161,18 @@ function DrawerScreens({ navigation }) {
         }}
       />
 
-      {/* Mi Cuenta */}
+      {/* Mi Cuenta (stack con perfil y editar perfil) */}
       <Drawer.Screen
         name="Mi Cuenta"
-        component={Perfil}
+        component={PerfilStack}
         options={{
           title: "Mi Cuenta",
           drawerIcon: ({ color, size }) => (
-            <Ionicons name="person-circle-outline" size={size} color={color} />
+            <Ionicons
+              name="person-circle-outline"
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
@@ -134,10 +185,27 @@ function DrawerScreens({ navigation }) {
           drawerLabel: () => (
             <TouchableOpacity
               onPress={handleLogout}
-              style={{ paddingVertical: 8, flexDirection: "row", alignItems: "center" }}
+              style={{
+                paddingVertical: 8,
+                flexDirection: "row",
+                alignItems: "center",
+              }}
             >
-              <Ionicons name="log-out-outline" size={22} color="#A54BCC" style={{ marginRight: 10 }} />
-              <Text style={{ color: "#A54BCC", fontSize: 16, fontWeight: "600" }}>Cerrar sesión</Text>
+              <Ionicons
+                name="log-out-outline"
+                size={22}
+                color="#A54BCC"
+                style={{ marginRight: 10 }}
+              />
+              <Text
+                style={{
+                  color: "#A54BCC",
+                  fontSize: 16,
+                  fontWeight: "600",
+                }}
+              >
+                Cerrar sesión
+              </Text>
             </TouchableOpacity>
           ),
         }}
@@ -146,6 +214,7 @@ function DrawerScreens({ navigation }) {
   );
 }
 
+// Estilos
 const styles = StyleSheet.create({
   header: {
     height: 150,
@@ -165,9 +234,21 @@ export default function Navigation() {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Login">
-        <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
-        <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: false }} />
-        <Stack.Screen name="Main" component={DrawerScreens} options={{ headerShown: false }} />
+        <Stack.Screen
+          name="Login"
+          component={Login}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="SignUp"
+          component={SignUp}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Main"
+          component={DrawerScreens}
+          options={{ headerShown: false }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

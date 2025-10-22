@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: "#fff" },
   backButton: {
     position: "absolute",
-    top: 10, // Ajusta para que quede debajo del botón hamburguesa
+    top: 10, 
     left: 10,
     zIndex: 10,
     padding: 5,
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#4B1248",
     textAlign: "center",
-    marginTop: 40, // deja espacio para el botón de volver
+    marginTop: 40, 
     marginBottom: 20,
   },
 });
